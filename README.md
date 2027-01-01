@@ -1,5 +1,7 @@
 # Replik
 
+**[Replik’i tarayıcıda deneyin](https://erenvelitas.com/replik-sync/)**
+
 Replik, bir videoyla uyuşmayan SRT altyazılarının zamanlarını tarayıcıda düzeltir. Bir ders kaydında ilk cümle 1,5 saniye, son cümle 3 saniye erken görünüyorsa ikisini de aynı miktarda kaydırmak sorunu çözmez. İki repliğin doğru başlangıcını işaretleyerek aradaki tüm satırları orantılı biçimde taşıyabilirsiniz.
 
 ![Örnek vapur sahnesinde altı altyazının kaynak ve yeni zamanları. İlk satır 1,5 saniye, son satır 3 saniye ileri taşınıyor.](docs/iki-nokta.png)
