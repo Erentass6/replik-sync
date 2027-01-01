@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101217" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; media-src blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Replik · Altyazı eşitleyici</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="timing.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <svg id="symbols" aria-hidden="true">
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <path d="M6 10V7a6 6 0 0 1 12 0v3 M4 10h16v11H4zM12 14v3" />
+      </symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <path d="M9 9a3 3 0 1 1 4.4 2.7Q12 12 12 14M12 17h.01M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0" />
+      </symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5" /></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5" /></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24"><path d="M2 5h14v14H2zM16 10l6-4v12l-6-4" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4h3v16H7zM15 4h3v16h-3z" /></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 5v14M18 5 7 12l11 7z" /></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M19 5v14M6 5l11 7-11 7z" /></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10A9 9 0 1 1 4 17" /></symbol>
+      <symbol id="i-time" viewBox="0 0 24 24">
+        <path d="M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0" />
+      </symbol>
+      <symbol id="i-pick" viewBox="0 0 24 24">
+        <path d="M12 1v5m0 12v5M1 12h5m12 0h5M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v2" />
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6" />
+      </symbol>
+      <symbol id="i-list" viewBox="0 0 24 24">
+        <path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5" />
+      </symbol>
+      <symbol id="i-tune" viewBox="0 0 24 24">
+        <path d="M3 7h6m4 0h8M3 17h10m4 0h4M9 4v6M17 14v6" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" /></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14" />
+      </symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6M16 15l6-6" />
+      </symbol>
+    </svg>
+    <header>
+      <div class="wrap bar">
+        <div class="logo">
+          <img alt="" src="mark.svg" width="38" height="38" />
+          Replik
+        </div>
+        <span class="tag">Altyazı eşitleyici</span>
+        <span class="local">
+          <svg aria-hidden="true"><use href="#i-lock" /></svg>
+          Dosyalar cihazında kalır
+        </span>
+        <button id="guide">
+          <svg aria-hidden="true"><use href="#i-help" /></svg>
+          Nasıl kullanılır?
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>Altyazıyı videoyla eşleştir</h1>
+          <div class="file">
+            <span id="demoTag">ÖRNEK</span>
+            <span id="fileName"></span>
+            <span id="count"></span>
+          </div>
+        </div>
+        <div class="tools">
+          <button id="demo">
+            <svg aria-hidden="true"><use href="#i-reset" /></svg>
+            Örneği yükle
+          </button>
+          <button class="outline" id="open">
+            <svg aria-hidden="true"><use href="#i-up" /></svg>
+            SRT aç
+          </button>
+        </div>
+      </div>
+      <input hidden type="file" id="srtFile" accept=".srt" />
+      <input hidden type="file" id="videoFile" accept="video/mp4,video/webm,video/ogg,.mov,.m4v" />
+      <div role="alert" id="loadError" hidden></div>
+      <div class="grid">
+        <section class="panel preview" aria-label="Altyazı önizlemesi">
+          <div class="frame" id="frame">
+            <video playsinline preload="metadata" id="video" hidden></video>
+            <div id="stageBar">
+              <span id="sceneName">Örnek sahne · Sessiz</span>
+              <div>
+                <button class="icon" id="eject" aria-label="Videoyu kapat" title="Videoyu kapat">
+                  <svg aria-hidden="true"><use href="#i-close" /></svg>
+                </button>
+                <button id="openVideo">
+                  <svg aria-hidden="true"><use href="#i-film" /></svg>
+                  Video aç
+                </button>
+              </div>
+            </div>
+            <div id="caption"><span id="words"></span></div>
+          </div>
+          <div class="transport">
+            <button class="icon" id="prev" aria-label="Önceki altyazıya git" title="Önceki altyazıya git">
+              <svg aria-hidden="true"><use href="#i-back" /></svg>
+            </button>
+            <button class="icon" id="play" aria-label="Oynat" title="Oynat">
+              <svg aria-hidden="true"><use href="#i-play" /></svg>
+            </button>
+            <button
+              class="icon"
+              id="next"
+              aria-label="Sonraki altyazıya git"
+              title="Sonraki altyazıya git"
+            >
+              <svg aria-hidden="true"><use href="#i-next" /></svg>
+            </button>
+            <span class="counter">
+              <span id="position"></span>
+              /
+              <span id="duration"></span>
+            </span>
+            <button class="icon" id="audio" aria-label="Sesi kapat" title="Sesi kapat">
+              <svg aria-hidden="true"><use href="#i-sound" /></svg>
+            </button>
+            <div class="compare" role="group" aria-label="Önizleme zamanı">
+              <button id="before">Önce</button>
+              <button id="after">Sonra</button>
+            </div>
+          </div>
+          <div class="timeline">
+            <div class="legend">
+              <span>Kaynak</span>
+              <span>Yeni</span>
+            </div>
+            <div class="track">
+              <canvas id="chart" aria-hidden="true"></canvas>
+              <span id="needle"></span>
+              <input id="seek" type="range" min="0" step="1" aria-label="Oynatma konumu" />
+            </div>
+          </div>
+        </section>
+        <section class="panel adjust" aria-labelledby="settings">
+          <div class="heading">
+            <h2 id="settings">
+              <svg aria-hidden="true"><use href="#i-tune" /></svg>
+              Zaman ayarı
+            </h2>
+            <button id="reset">
+              <svg aria-hidden="true"><use href="#i-reset" /></svg>
+              Sıfırla
+            </button>
+          </div>
+          <div class="modes" role="group" aria-label="Kayma türü">
+            <button id="constant">Sabit kayma</button>
+            <button id="pair">İki nokta</button>
+          </div>
+          <div id="anchors">
+            <p>Kayma zamanla artıyorsa iki repliğin doğru başlangıçlarını gir.</p>
+            <div class="fieldGuide">
+              <span>Altyazıda</span>
+              <span>Videoda</span>
+            </div>
+            <div class="point">
+              <div class="pointHead">
+                <span class="badge">A</span>
+                <select id="cueA" aria-label="A noktası için kaynak satır"></select>
+                <span class="shift" id="shiftA"></span>
+              </div>
+              <div class="fields">
+                <span id="fromA"></span>
+                <svg aria-hidden="true"><use href="#i-arrow" /></svg>
+                <input
+                  id="toA"
+                  aria-label="A hedef zamanı"
+                  spellcheck="false"
+                  maxlength="12"
+                  autocomplete="off"
+                />
+                <button
+                  class="icon"
+                  id="takeA"
+                  aria-label="Oynatıcıdaki zamanı A hedefine al"
+                  title="Oynatıcıdaki zamanı A hedefine al"
+                >
+                  <svg aria-hidden="true"><use href="#i-pick" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="point">
+              <div class="pointHead">
+                <span class="badge">B</span>
+                <select id="cueB" aria-label="B noktası için kaynak satır"></select>
+                <span class="shift" id="shiftB"></span>
+              </div>
+              <div class="fields">
+                <span id="fromB"></span>
+                <svg aria-hidden="true"><use href="#i-arrow" /></svg>
+                <input
+                  id="toB"
+                  aria-label="B hedef zamanı"
+                  spellcheck="false"
+                  maxlength="12"
+                  autocomplete="off"
+                />
+                <button
+                  class="icon"
+                  id="takeB"
+                  aria-label="Oynatıcıdaki zamanı B hedefine al"
+                  title="Oynatıcıdaki zamanı B hedefine al"
+                >
+                  <svg aria-hidden="true"><use href="#i-pick" /></svg>
+                </button>
+              </div>
+            </div>
+            <p class="tip">
+              <svg aria-hidden="true"><use href="#i-pick" /></svg>
+              Durdurduğun anı hedefe almak için kullan.
+            </p>
+          </div>
+          <div id="offset">
+            <p>Tüm altyazıları aynı süre kadar öne veya arkaya taşı.</p>
+            <label for="seconds">Kayma (saniye)</label>
+            <div class="step">
+              <button id="less" aria-label="100 milisaniye azalt">−</button>
+              <input id="seconds" type="text" inputmode="text" maxlength="12" autocomplete="off" />
+              <button id="more" aria-label="100 milisaniye artır">+</button>
+            </div>
+            <div class="presets">
+              <button data-sec="-1">-1 sn</button>
+              <button data-sec="-0.5">-0,5 sn</button>
+              <button data-sec="0.5">+0,5 sn</button>
+              <button data-sec="1">+1 sn</button>
+            </div>
+            <p class="tip">Altyazı erken çıkıyorsa pozitif, geç çıkıyorsa negatif bir değer gir.</p>
+          </div>
+          <p id="issue" role="alert" hidden></p>
+          <div class="export">
+            <div class="summary" id="summary" role="status"></div>
+            <div class="download">
+              <select aria-label="İndirme biçimi" id="format">
+                <option value="srt">SRT</option>
+                <option value="vtt">WebVTT</option>
+              </select>
+              <button id="save">
+                <svg aria-hidden="true"><use href="#i-down" /></svg>
+                Altyazıyı indir
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section class="panel rows">
+        <div class="heading">
+          <h2>
+            <svg aria-hidden="true"><use href="#i-list" /></svg>
+            Altyazı satırları
+          </h2>
+          <label class="search">
+            <svg aria-hidden="true"><use href="#i-search" /></svg>
+            <input type="search" id="query" aria-label="Altyazıda ara" placeholder="Ara" />
+          </label>
+        </div>
+        <div class="labels" aria-hidden="true">
+          <span>No.</span>
+          <span>Metin</span>
+          <span>İlk başlangıç</span>
+          <span>Yeni başlangıç</span>
+          <span>Kayma</span>
+        </div>
+        <div id="rows"></div>
+        <div id="pager">
+          <button id="older">Önceki</button>
+          <span id="page"></span>
+          <button id="newer">Sonraki</button>
+        </div>
+      </section>
+      <footer>
+        SRT girişi · UTF-8 · En fazla 2 MB
+        <span>Replik</span>
+      </footer>
+    </main>
+    <dialog id="help" aria-labelledby="helpTitle">
+      <div class="heading">
+        <h2 id="helpTitle">Replik nasıl kullanılır?</h2>
+        <button class="icon" id="close" aria-label="Kapat" title="Kapat">
+          <svg aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <ol>
+        <li>
+          <b>SRT aç</b>
+          ile bir altyazı seç. İstersen yerel bir videoyu da aç. Örnek çizim sessizdir. Video olmadan da
+          zamanları girebilirsin.
+        </li>
+        <li>
+          <b>Sabit kayma</b>
+          tüm satırları aynı miktarda taşır. Örneğin 1,5 saniye erken gelen altyazı için +1,500 gir.
+        </li>
+        <li>
+          <b>İki nokta</b>
+          ile birbirinden uzak iki satır seç. Her biri için videoda konuşmanın başladığı anı saat, dakika,
+          saniye ve üç basamaklı milisaniye ile gir. Hedef simgesi oynatıcıdaki anı alır. Başlangıçlar ve
+          bitişler aynı doğrusal kuralla yeniden hesaplanır.
+        </li>
+        <li>
+          Satıra dokunarak ilgili ana git.
+          <b>Önce</b>
+          ve
+          <b>Sonra</b>
+          ile aynı anda iki sürümü karşılaştır. Zaman çizgisinde ok tuşları 100 ms ilerletir veya geri
+          alır.
+        </li>
+        <li>
+          Bir satırın kalem simgesiyle metni düzelt.
+          <b>Sıfırla</b>
+          sadece zaman ayarını geri alır. SRT, biçim etiketlerini korur. WebVTT düz metin olarak çıkar.
+        </li>
+      </ol>
+      <p>
+        Kesilmiş sahnelerde zamanları tek tek kontrol et. Dosyalar yalnızca bu sekmede işlenir. Sayfayı
+        kapattığında düzenlemeler kaybolur.
+      </p>
+    </dialog>
+    <dialog id="editor" aria-labelledby="editTitle">
+      <div class="heading">
+        <h2 id="editTitle">Repliği düzenle</h2>
+        <button class="icon" id="cancel" aria-label="Vazgeç" title="Vazgeç">
+          <svg aria-hidden="true"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <p id="editRange"></p>
+      <textarea rows="5" id="editText" aria-label="Altyazı metni"></textarea>
+      <p id="editProblem" role="alert"></p>
+      <button class="primary" id="apply">Metni kaydet</button>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>
